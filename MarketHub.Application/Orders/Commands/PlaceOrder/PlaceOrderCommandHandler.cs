@@ -53,6 +53,12 @@ namespace MarketHub.Application.Orders.Commands.PlaceOrder
                 }
 
                 // 2. التحقق من توافر الكميات وتحديث المخزون
+                // تحميل كل منتجات السلة في استعلام واحد بدل استعلام لكل عنصر
+                var productIds = cart.Items.Select(i => i.ProductId).ToList();
+                var productsById = await _context.Products
+                    .Where(p => productIds.Contains(p.Id))
+                    .ToDictionaryAsync(p => p.Id, cancellationToken);
+
                 var orderItems = new List<OrderItem>();
                 decimal totalAmount = 0;
 
@@ -69,10 +75,7 @@ namespace MarketHub.Application.Orders.Commands.PlaceOrder
 
                 foreach (var cartItem in cart.Items)
                 {
-                    var product = await _context.Products
-                        .FirstOrDefaultAsync(p => p.Id == cartItem.ProductId, cancellationToken);
-
-                    if (product == null)
+                    if (!productsById.TryGetValue(cartItem.ProductId, out var product))
                     {
                         throw new KeyNotFoundException($"Product '{cartItem.ProductId}' is no longer available.");
                     }

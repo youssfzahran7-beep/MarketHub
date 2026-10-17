@@ -75,7 +75,7 @@ The code is built to stay correct when many users act on the same data at the sa
 
 - **Optimistic Concurrency** — the `Product` entity carries a `RowVersion` column (configured with `IsRowVersion()` in EF Core). Every update checks the version the client originally read; if another user changed the product in the meantime, EF Core throws `DbUpdateConcurrencyException` instead of silently overwriting.
 - **Transactional Checkout** — placing an order runs inside a **database transaction**: stock is validated and decremented, the order is created, and the cart is cleared atomically. Either all of it succeeds or nothing does.
-- **Conflict Handling** — if two customers try to buy the last units of the same product simultaneously, the loser gets a clear "concurrency conflict — please review your cart and try again" error, and the transaction is rolled back so stock is never corrupted.
+- **Conflict Handling** — if two customers try to buy the last units of the same product simultaneously, the loser gets a clear "concurrency conflict — please review your cart and try again" error returned as **HTTP 409 Conflict**, and the transaction is rolled back so stock is never corrupted.
 - **Client-supplied Version Tokens** — product updates accept the caller's `RowVersion`, so a stale edit (made against an old version of the product) is rejected rather than clobbering newer changes.
 
 ### 7. Unified Error Handling

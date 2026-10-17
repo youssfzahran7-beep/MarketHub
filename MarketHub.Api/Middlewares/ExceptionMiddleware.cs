@@ -43,6 +43,7 @@ namespace MarketHub.Api.Middlewares
                 ValidationException => (int)HttpStatusCode.BadRequest,
                 System.Collections.Generic.KeyNotFoundException => (int)HttpStatusCode.NotFound,
                 UnauthorizedAccessException => (int)HttpStatusCode.Unauthorized,
+                Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException => (int)HttpStatusCode.Conflict,
                 _ => (int)HttpStatusCode.InternalServerError
             };
 
