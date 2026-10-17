@@ -1,149 +1,149 @@
 # MarketHub API 🛒
 
-منصة تجارة إلكترونية (Multi-Vendor Marketplace) مبنية بـ **ASP.NET Core Web API** معمارية **Clean Architecture**، تدعم بيع المنتجات بواسطة أكثر من تاجر (Vendor)، مع نظام سلة مشتريات، طلبات، ومصادقة كاملة عبر JWT.
+A **multi-vendor e-commerce marketplace** backend built with **ASP.NET Core Web API** using **Clean Architecture**. It supports selling products from multiple vendors, along with a shopping cart, orders, and full JWT authentication.
 
 ---
 
-## 🏗️ المعمارية (Clean Architecture)
+## 🏗️ Architecture (Clean Architecture)
 
-الحل مقسّم إلى 4 مشاريع، كل طبقة مسؤولة عن حاجة واحدة فقط، والاعتماد (Dependency) دايماً بيتّجه للداخل:
+The solution is split into 4 projects, each with a single responsibility. Dependencies always point inward:
 
 ```
 MarketHub.slnx
 │
-├── MarketHub.Api            → طبقة العرض (Controllers, GraphQL, Middleware, Swagger)
-├── MarketHub.Application    → طبقة منطق الأعمال (CQRS Commands/Queries, DTOs, Validation)
-├── MarketHub.Domain         → الطبقة الأساسية (Entities, Enums, Domain Events)
-└── MarketHub.Infrastructure → طبقة البيانات (EF Core, Repositories, JWT, Identity, Migrations)
+├── MarketHub.Api            → Presentation layer (Controllers, GraphQL, Middleware, Swagger)
+├── MarketHub.Application    → Business logic layer (CQRS Commands/Queries, DTOs, Validation)
+├── MarketHub.Domain         → Core layer (Entities, Enums, Domain Events)
+└── MarketHub.Infrastructure → Data layer (EF Core, Repositories, JWT, Identity, Migrations)
 ```
 
-| المشروع | المسؤولية | يعتمد على |
+| Project | Responsibility | Depends on |
 |---|---|---|
-| **Domain** | الكيانات الأساسية (Product, Order, Cart...) و Domain Events | لا شيء |
-| **Application** | حالات الاستخدام بنمط CQRS (Command/Query + Handler) وواجهات الـ Repositories | Domain |
-| **Infrastructure** | تنفيذ الواجهات: قاعدة البيانات، المستودعات، توليد الـ JWT، الـ Identity | Application, Domain |
-| **Api** | نقاط النهاية (REST + GraphQL)، المصادقة، ومعالجة الأخطاء | Application, Infrastructure |
+| **Domain** | Core entities (Product, Order, Cart...) and Domain Events | Nothing |
+| **Application** | Use cases via CQRS (Command/Query + Handler) and repository interfaces | Domain |
+| **Infrastructure** | Interface implementations: database, repositories, JWT generation, Identity | Application, Domain |
+| **Api** | Endpoints (REST + GraphQL), authentication, error handling | Application, Infrastructure |
 
 ---
 
-## 🛠️ التقنيات المستخدمة
+## 🛠️ Tech Stack
 
 - **ASP.NET Core 10** — Web API
-- **Entity Framework Core 10** + **SQL Server** — قاعدة البيانات
-- **MediatR** — نمط CQRS (فصل الأوامر عن الاستعلامات)
-- **FluentValidation** — التحقق من صحة المدخلات
-- **HotChocolate (GraphQL)** — نقطة نهاية `/graphql` مع Filtering و Sorting و Projections
-- **ASP.NET Core Identity** — إدارة المستخدمين والأدوار
-- **JWT (Access + Refresh Tokens)** — المصادقة
-- **Swagger / Swashbuckle** — توثيق واختبار الـ API
-- **Optimistic Concurrency** — عبر عمود `RowVersion` في جدول المنتجات
+- **Entity Framework Core 10** + **SQL Server** — database
+- **MediatR** — CQRS pattern (separating commands from queries)
+- **FluentValidation** — input validation
+- **HotChocolate (GraphQL)** — `/graphql` endpoint with Filtering, Sorting, and Projections
+- **ASP.NET Core Identity** — user and role management
+- **JWT (Access + Refresh Tokens)** — authentication
+- **Swagger / Swashbuckle** — API documentation and testing
+- **Optimistic Concurrency** — via the `RowVersion` column on products
 
 ---
 
-## ✨ المزايا الرئيسية
+## ✨ Key Features
 
-### 1. المصادقة والأدوار (Authentication & Authorization)
-- تسجيل مستخدم جديد وتسجيل الدخول وإصدار **JWT** مع **Refresh Token** له تاريخ انتهاء.
-- ثلاثة أدوار يتم إنشاؤها تلقائياً عند تشغيل التطبيق (Seeding):
-  - **Admin** — يُنشأ حساب أدمن افتراضي من ملف الإعدادات.
-  - **Vendor** — التاجر الذي يضيف ويدير منتجاته.
-  - **User** — العميل الذي يتسوق ويطلب.
-- زر Authorization جاهز في Swagger لإدخال الـ Token مباشرة.
+### 1. Authentication & Authorization
+- User registration and login issuing a **JWT** with a **Refresh Token** that has an expiration date.
+- Three roles seeded automatically at startup:
+  - **Admin** — a default admin account is created from configuration.
+  - **Vendor** — the merchant who adds and manages products.
+  - **User** — the customer who shops and places orders.
+- The Authorization button is enabled in Swagger so you can paste your token directly.
 
-### 2. المنتجات (Products)
-- إضافة / تعديل / حذف المنتجات بواسطة الـ Vendor.
-- **Soft Delete** — الحذف لا يمسح السجل فعلياً بل يعلمه بـ `IsDeleted`.
-- عرض كل المنتجات مع **Pagination**.
-- كل منتج مرتبط بـ **Category** و **Vendor**.
+### 2. Products
+- Add / update / delete products (Vendor only).
+- **Soft Delete** — records are flagged with `IsDeleted` instead of being removed.
+- Product listing with **Pagination**.
+- Each product is linked to a **Category** and a **Vendor**.
 
-### 3. التصنيفات (Categories)
-- إدارة كاملة (إنشاء / تعديل / حذف / عرض) للتصنيفات.
+### 3. Categories
+- Full CRUD management for categories.
 
-### 4. السلة (Cart)
-- لكل عميل **سلة نشطة واحدة** (`Active Cart`).
-- إضافة منتجات بكميات، عرض السلة الحالية، وتفريغها.
+### 4. Cart
+- Each customer has a single **Active Cart**.
+- Add products with quantities, view the current cart, and clear it.
 
-### 5. الطلبات (Orders)
-- **Checkout** — تحويل محتويات السلة النشطة إلى طلب بعنوان شحن.
-- الطلب يبدأ بحالة `Pending` ويمكن تحديث حالته (انظر `OrderStatus`).
-- العميل يعرض طلباته، والـ Vendor يعرض عناصر الطلبات الخاصة بمنتجاته.
-- عند إنشاء طلب يتم إطلاق **Domain Event** باسم `OrderPlacedEvent` ويعالجه `OrderPlacedEventHandler` في طبقة الـ Infrastructure.
+### 5. Orders
+- **Checkout** — converts the active cart's contents into an order with a shipping address.
+- Orders start as `Pending` and their status can be updated (see `OrderStatus`).
+- Customers can view their own orders; vendors can view order items for their products.
+- Placing an order raises a **Domain Event** (`OrderPlacedEvent`), handled by `OrderPlacedEventHandler` in the Infrastructure layer.
 
 ### 6. GraphQL
-- نقطة نهاية `/graphql` مع واجهة **Banana Cake Pop** التفاعلية.
-- تدعم **Filtering / Sorting / Projections** للاستعلامات المرنة بدل كتابة Endpoints كثيرة.
+- A `/graphql` endpoint with the interactive **Banana Cake Pop** IDE.
+- Supports **Filtering / Sorting / Projections** for flexible queries instead of writing many endpoints.
 
-### 7. معالجة الأخطاء الموحدة
-- `ExceptionMiddleware` يعترض أي استثناء غير معالج ويعيد رد JSON موحّد بدل ردود ASP.NET الافتراضية.
+### 7. Unified Error Handling
+- `ExceptionMiddleware` intercepts any unhandled exception and returns a consistent JSON response instead of ASP.NET's default responses.
 
 ---
 
-## 📡 أهم نقاط النهاية (REST Endpoints)
+## 📡 Main REST Endpoints
 
-| الوحدة | Method | المسار | الوظيفة |
+| Module | Method | Route | Purpose |
 |---|---|---|---|
-| Auth | POST | `/api/auth/register` | تسجيل مستخدم جديد |
-| Auth | POST | `/api/auth/login` | تسجيل الدخول وإصدار Token |
-| Products | GET | `/api/products/getall` | عرض المنتجات مع Pagination |
-| Products | GET | `/api/products/getbyid/{id}` | تفاصيل منتج |
-| Products | POST / PUT / DELETE | `/api/products` | إدارة المنتجات (Vendor) |
-| Categories | GET | `/api/categories/getall` | عرض التصنيفات |
-| Categories | POST / PUT / DELETE | `/api/categories/...` | إدارة التصنيفات |
-| Cart | GET | `/api/cart/getactive` | السلة النشطة للعميل |
-| Cart | POST | `/api/cart/ADDitems` | إضافة عنصر للسلة |
-| Cart | DELETE | `/api/cart/clear` | تفريغ السلة |
-| Orders | POST | `/api/orders/checkout` | إنشاء طلب من السلة |
-| Orders | PUT | `/api/orders/{id}/status` | تحديث حالة الطلب |
-| Orders | GET | `/api/orders/getcustomer` | طلبات العميل |
-| Orders | GET | `/api/orders/getvendor` | طلبات الـ Vendor |
+| Auth | POST | `/api/auth/register` | Register a new user |
+| Auth | POST | `/api/auth/login` | Log in and issue a token |
+| Products | GET | `/api/products/getall` | List products with pagination |
+| Products | GET | `/api/products/getbyid/{id}` | Product details |
+| Products | POST / PUT / DELETE | `/api/products` | Manage products (Vendor) |
+| Categories | GET | `/api/categories/getall` | List categories |
+| Categories | POST / PUT / DELETE | `/api/categories/...` | Manage categories |
+| Cart | GET | `/api/cart/getactive` | Customer's active cart |
+| Cart | POST | `/api/cart/ADDitems` | Add an item to the cart |
+| Cart | DELETE | `/api/cart/clear` | Clear the cart |
+| Orders | POST | `/api/orders/checkout` | Create an order from the cart |
+| Orders | PUT | `/api/orders/{id}/status` | Update order status |
+| Orders | GET | `/api/orders/getcustomer` | Customer's orders |
+| Orders | GET | `/api/orders/getvendor` | Vendor's order items |
 
 ---
 
-## 🗃️ قاعدة البيانات
+## 🗃️ Database
 
-الكيانات الرئيسية (كلها ترث من `BaseEntity` الذي يوفر `Id`, `CreatedAt`, `UpdatedAt`, `IsDeleted`):
+Main entities (all inherit from `BaseEntity`, which provides `Id`, `CreatedAt`, `UpdatedAt`, and `IsDeleted`):
 
-- `ApplicationUser` / `ApplicationRole` — المستخدمون والأدوار (Identity).
-- `Category` → تحتوي عدة `Product`.
-- `Product` — الاسم، الوصف، السعر، الصورة، المخزون، الـ Vendor، وحقل `RowVersion` للحماية من التعديل المتزامن.
-- `ShoppingCart` + `CartItem` — سلة العميل وعناصرها.
-- `Order` + `OrderItem` — الطلب وعناصره مع `OrderStatus`.
-- `RefreshToken` — التوكنات القابلة للتجديد.
+- `ApplicationUser` / `ApplicationRole` — users and roles (Identity).
+- `Category` → has many `Product`.
+- `Product` — name, description, price, image, stock, vendor, plus a `RowVersion` column for concurrency protection.
+- `ShoppingCart` + `CartItem` — the customer's cart and its items.
+- `Order` + `OrderItem` — the order and its items, with `OrderStatus`.
+- `RefreshToken` — renewable tokens.
 
-الـ Migrations موجودة في `MarketHub.Infrastructure/Migrations`:
-1. `InitialCreate` — إنشاء الجداول الأساسية.
-2. `AddSprint3CartAndOrder` — إضافة السلة والطلبات.
-3. `AddSoftDeleteColumn` — إضافة الحذف الناعم.
+Migrations live in `MarketHub.Infrastructure/Migrations`:
+1. `InitialCreate` — core tables.
+2. `AddSprint3CartAndOrder` — cart and orders.
+3. `AddSoftDeleteColumn` — soft delete support.
 
 ---
 
-## 🚀 التشغيل محلياً
+## 🚀 Running Locally
 
-### المتطلبات
+### Prerequisites
 - .NET 10 SDK
-- SQL Server (LocalDB أو كامل)
+- SQL Server (LocalDB or full)
 
-### الخطوات
+### Steps
 
 ```bash
-# 1) استرجاع الحزم
+# 1) Restore packages
 dotnet restore
 
-# 2) تعديل الـ Connection String في:
-#    MarketHub.Api/appsettings.json  ← مفتاح ConnectionStrings:DefaultConnection
+# 2) Update the connection string in:
+#    MarketHub.Api/appsettings.json  ← ConnectionStrings:DefaultConnection
 
-# 3) إنشاء قاعدة البيانات من الـ Migrations
+# 3) Create the database from migrations
 dotnet ef database update --project MarketHub.Infrastructure --startup-project MarketHub.Api
 
-# 4) تشغيل المشروع
+# 4) Run the project
 dotnet run --project MarketHub.Api
 ```
 
-### الواجهات بعد التشغيل
+### UIs once running
 - **Swagger UI:** `https://localhost:<port>/swagger`
 - **GraphQL IDE:** `https://localhost:<port>/graphql`
 
-### إعدادات مهمة في `appsettings.json`
+### Key settings in `appsettings.json`
 
 ```json
 {
@@ -153,7 +153,7 @@ dotnet run --project MarketHub.Api
   "JwtSettings": {
     "Issuer": "...",
     "Audience": "...",
-    "Secret": "<مفتاح طويل سرّي>"
+    "Secret": "<a long secret key>"
   },
   "AdminSettings": {
     "Email": "admin@markethub.com",
@@ -162,11 +162,11 @@ dotnet run --project MarketHub.Api
 }
 ```
 
-> ⚠️ **ملاحظة أمنية:** لا تضع `Secret` أو كلمات المرور الحقيقية في الملف عند الرفع لبيئة إنتاج — استخدم User Secrets أو متغيرات البيئة (Environment Variables).
+> ⚠️ **Security note:** never put a real `Secret` or passwords in this file for production — use User Secrets or Environment Variables instead.
 
 ---
 
-## 📁 هيكل مجلد Application (نمط CQRS)
+## 📁 Application Layer Structure (CQRS Pattern)
 
 ```
 MarketHub.Application/
@@ -175,10 +175,10 @@ MarketHub.Application/
 ├── Categories/       → Commands + Queries + DTOs
 ├── Cart/             → Commands + Queries + DTOs
 ├── Orders/           → Commands + Queries + DTOs
-├── Common/Behaviors/ → Pipeline Behaviors (مثل Validation Behavior)
-├── Common/Models/    → نماذج مشتركة (مثل PagedResult)
-└── Interface/        → واجهات الـ Repositories والخدمات (IUnitOfWork, IJwtProvider ...)
+├── Common/Behaviors/ → Pipeline Behaviors (e.g. Validation Behavior)
+├── Common/Models/    → Shared models (e.g. PagedResult)
+└── Interface/        → Repository and service interfaces (IUnitOfWork, IJwtProvider, ...)
 ```
 
-كل عملية تمر على المسار:
+Every request flows through:
 **Controller → Command/Query (MediatR) → Validation (FluentValidation) → Handler → Repository → Database**
