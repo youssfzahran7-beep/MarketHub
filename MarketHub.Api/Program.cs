@@ -20,14 +20,6 @@ builder.Services.AddEndpointsApiExplorer();
 // Register Application services (MediatR, FluentValidation, Pipeline Behaviors)
 builder.Services.AddApplicationServices();
 
-// Register GraphQL Server for optimized querying
-builder.Services
-    .AddGraphQLServer()
-    .AddQueryType<MarketHub.Api.GraphQL.Query>()
-    .AddProjections()
-    .AddFiltering()
-    .AddSorting();
-
 builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo { Title = "MarketHub API", Version = "v1" });
@@ -117,9 +109,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-
-// Map GraphQL Endpoint (Banana Cake Pop IDE & Single Query Endpoint)
-app.MapGraphQL("/graphql");
 
 // Seed Roles and Admin User
 using (var scope = app.Services.CreateScope())

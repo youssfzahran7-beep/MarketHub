@@ -11,7 +11,7 @@ The solution is split into 4 projects, each with a single responsibility. Depend
 ```
 MarketHub.slnx
 │
-├── MarketHub.Api            → Presentation layer (Controllers, GraphQL, Middleware, Swagger)
+├── MarketHub.Api            → Presentation layer (Controllers, Middleware, Swagger)
 ├── MarketHub.Application    → Business logic layer (CQRS Commands/Queries, DTOs, Validation)
 ├── MarketHub.Domain         → Core layer (Entities, Enums, Domain Events)
 └── MarketHub.Infrastructure → Data layer (EF Core, Repositories, JWT, Identity, Migrations)
@@ -22,7 +22,7 @@ MarketHub.slnx
 | **Domain** | Core entities (Product, Order, Cart...) and Domain Events | Nothing |
 | **Application** | Use cases via CQRS (Command/Query + Handler) and repository interfaces | Domain |
 | **Infrastructure** | Interface implementations: database, repositories, JWT generation, Identity | Application, Domain |
-| **Api** | Endpoints (REST + GraphQL), authentication, error handling | Application, Infrastructure |
+| **Api** | Endpoints (REST), authentication, error handling | Application, Infrastructure |
 
 ---
 
@@ -32,7 +32,6 @@ MarketHub.slnx
 - **Entity Framework Core 10** + **SQL Server** — database
 - **MediatR** — CQRS pattern (separating commands from queries)
 - **FluentValidation** — input validation
-- **HotChocolate (GraphQL)** — `/graphql` endpoint with Filtering, Sorting, and Projections
 - **ASP.NET Core Identity** — user and role management
 - **JWT (Access + Refresh Tokens)** — authentication
 - **Swagger / Swashbuckle** — API documentation and testing
@@ -69,11 +68,7 @@ MarketHub.slnx
 - Customers can view their own orders; vendors can view order items for their products.
 - Placing an order raises a **Domain Event** (`OrderPlacedEvent`), handled by `OrderPlacedEventHandler` in the Infrastructure layer.
 
-### 6. GraphQL
-- A `/graphql` endpoint with the interactive **Banana Cake Pop** IDE.
-- Supports **Filtering / Sorting / Projections** for flexible queries instead of writing many endpoints.
-
-### 7. Unified Error Handling
+### 6. Unified Error Handling
 - `ExceptionMiddleware` intercepts any unhandled exception and returns a consistent JSON response instead of ASP.NET's default responses.
 
 ---
@@ -141,7 +136,6 @@ dotnet run --project MarketHub.Api
 
 ### UIs once running
 - **Swagger UI:** `https://localhost:<port>/swagger`
-- **GraphQL IDE:** `https://localhost:<port>/graphql`
 
 ### Key settings in `appsettings.json`
 
