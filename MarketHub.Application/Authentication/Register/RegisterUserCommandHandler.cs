@@ -24,6 +24,10 @@ namespace MarketHub.Application.Authentication.Register
 
         public async Task<AuthResponse> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
         {
+            // Admin accounts are only created by Seeding — never allow self-registration
+            if (request.Role != "Vendor" && request.Role != "User")
+                throw new InvalidOperationException("Invalid role. Allowed roles: Vendor, User.");
+
             //var existingUser = await _userManager.FindByEmailAsync(request.Email);
             //if (existingUser != null)
             //    throw new Exception("Email is already in use."); 

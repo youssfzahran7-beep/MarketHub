@@ -43,6 +43,8 @@ MarketHub.slnx
 
 ### 1. Authentication & Authorization
 - User registration and login issuing a **JWT** with a **Refresh Token** that has an expiration date.
+- `POST /api/auth/refresh` rotates the refresh token (the old one is revoked) and issues a fresh token pair.
+- The **Admin** role can never be self-assigned during registration — it is only created by seeding.
 - Three roles seeded automatically at startup:
   - **Admin** — a default admin account is created from configuration.
   - **Vendor** — the merchant who adds and manages products.
@@ -79,6 +81,7 @@ MarketHub.slnx
 |---|---|---|---|
 | Auth | POST | `/api/auth/register` | Register a new user |
 | Auth | POST | `/api/auth/login` | Log in and issue a token |
+| Auth | POST | `/api/auth/refresh` | Exchange a refresh token for a new token pair |
 | Products | GET | `/api/products/getall` | List products with pagination |
 | Products | GET | `/api/products/getbyid/{id}` | Product details |
 | Products | POST / PUT / DELETE | `/api/products` | Manage products (Vendor) |
